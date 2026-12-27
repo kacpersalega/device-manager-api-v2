@@ -33,3 +33,24 @@ def test_short_serial_returns_422(clean_db):
         json={"serial": "x", "model": "AX3000", "firmware": "1.0.0"},
     )
     assert response.status_code == 422
+
+def test_get_device_returns_200(clean_db):
+    # prepare: add device
+    client.post(
+        "/devices",
+        json={"serial": "SN-001", "model": "AX3000", "firmware": "1.0.0"},
+    )
+
+    # get the device
+    response = client.get("/devices/1")
+
+    assert response.status_code == 200
+    assert response.json()["serial"] == "SN-001"
+
+def test_get_missing_device_returns_404(clean_db):
+
+    # get the missing device
+    response = client.get("/devices/41")
+
+    # should return 404
+    assert response.status_code == 404
