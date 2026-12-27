@@ -18,4 +18,8 @@ class DeviceCreate(BaseModel):
 
 class DeviceResponse(DeviceCreate):
     id: int 
-    
+
+
+class DeviceUpdate(BaseModel):
+    firmware: str | None = None # string or none, default = None
+    status: DeviceStatus | None = None # DeviceStatus or none, default = None

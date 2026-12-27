@@ -54,3 +54,31 @@ def test_get_missing_device_returns_404(clean_db):
 
     # should return 404
     assert response.status_code == 404
+
+def test_duplicate_serial_returns_409(clean_db):
+    data = {"serial": "SN-001", "model": "AX3000", "firmware": "1.0.0"}
+    client.post("/devices", json=data)
+    response = client.post("/devices", json=data)
+    assert response.status_code == 409
+
+def test_delete_device_returns_204(clean_db):
+    data = {"serial": "SN-001", "model": "AX3000", "firmware": "1.0.0"}
+    client.post("/devices", json=data)
+
+    del_response = client.delete("/devices/1")
+    get_response = client.get("/devices/1")
+    
+    assert del_response.status_code == 204
+    assert get_response.status_code == 404
+
+def test_patch_changes_only_given_fields(clean_db):
+    data = {"serial": "SN-001", "model": "AX3000", "firmware": "1.0.0"}
+    client.post("/devices", json=data)
+    patch_data = {"status": "upgrading"}
+
+    patch_response = client.patch("/devices/1", json=patch_data)
+    get_response = client.get("/devices/1")
+
+    assert patch_response.status_code == 200
+    assert get_response.json()["status"] == "upgrading"
+    assert patch_response.json()["firmware"] == "1.0.0"
