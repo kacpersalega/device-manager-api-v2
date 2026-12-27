@@ -82,3 +82,26 @@ def test_patch_changes_only_given_fields(clean_db):
     assert patch_response.status_code == 200
     assert get_response.json()["status"] == "upgrading"
     assert patch_response.json()["firmware"] == "1.0.0"
+
+def test_list_devices(clean_db):
+    data1 = {"serial": "SN-001", "model": "AX3000", "firmware": "1.0.0"}
+    data2 = {"serial": "SN-002", "model": "AX3000", "firmware": "1.0.1"}
+    client.post("/devices", json=data1)
+    client.post("/devices", json=data2)
+
+    response = client.get("/devices")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+def test_filter_by_status(clean_db):
+    data1 = {"serial": "SN-001", "model": "AX3000", "firmware": "1.0.0", "status":"online"}
+    data2 = {"serial": "SN-002", "model": "AX3000", "firmware": "1.0.1"}
+    client.post("/devices", json=data1)
+    client.post("/devices", json=data2)
+
+    response = client.get("/devices?status=online")
+
+    assert len(response.json()) == 1
+    assert response.json()[0]["serial"] == "SN-001"
+    

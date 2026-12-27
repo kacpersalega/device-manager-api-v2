@@ -1,5 +1,5 @@
 from fastapi import FastAPI, status, HTTPException
-from server.schemas import DeviceCreate, DeviceResponse, DeviceUpdate
+from server.schemas import DeviceCreate, DeviceResponse, DeviceUpdate, DeviceStatus
 
 app = FastAPI()
 
@@ -55,3 +55,15 @@ def update_device(device_id: int, data: DeviceUpdate):
     updated = device.model_copy(update=changes) # 
     devices[device_id] = updated
     return updated
+
+@app.get("/devices", response_model=list[DeviceResponse])
+def list_devices(status: DeviceStatus | None = None):
+    correct_devices = []
+    if status == None:
+        return list(devices.values())
+    else:
+        for device in devices.values():
+            if device.status == status:
+                correct_devices.append(device)
+
+    return correct_devices
