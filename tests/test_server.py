@@ -104,4 +104,11 @@ def test_filter_by_status(clean_db):
 
     assert len(response.json()) == 1
     assert response.json()[0]["serial"] == "SN-001"
-    
+
+def test_update_null_status(clean_db):
+    data = {"serial": "SN-001", "model": "AX3000", "firmware": "1.0.0", "status":"online"}
+    client.post("/devices", json=data)
+
+    response = client.patch("/devices/1", json={"status": None})
+
+    assert response.status_code == 422

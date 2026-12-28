@@ -3,7 +3,7 @@ from server.schemas import DeviceCreate, DeviceResponse, DeviceUpdate, DeviceSta
 
 app = FastAPI()
 
-# temporary database
+# temporary database, data is lost on restart
 devices: dict[int, DeviceResponse] = {}
 next_id = 1
 
@@ -18,7 +18,7 @@ def health():
 @app.post("/devices", response_model=DeviceResponse, status_code=status.HTTP_201_CREATED)
 def create_device(device: DeviceCreate):
     
-    # check for duplicate
+    # serial must be unique
     for existing in devices.values():
         if existing.serial == device.serial:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Serial already exists")
@@ -51,11 +51,12 @@ def update_device(device_id: int, data: DeviceUpdate):
     if device == None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Device not found")
 
-    changes = data.model_dump(exclude_unset=True) # dictionary with only set fields fields 
-    updated = device.model_copy(update=changes) # 
+    changes = data.model_dump(exclude_unset=True) # only changes that rly took place
+    updated = device.model_copy(update=changes)
     devices[device_id] = updated
     return updated
 
+# optional filter, e.g. /devices?status=online
 @app.get("/devices", response_model=list[DeviceResponse])
 def list_devices(status: DeviceStatus | None = None):
     correct_devices = []
@@ -67,3 +68,4 @@ def list_devices(status: DeviceStatus | None = None):
                 correct_devices.append(device)
 
     return correct_devices
+
